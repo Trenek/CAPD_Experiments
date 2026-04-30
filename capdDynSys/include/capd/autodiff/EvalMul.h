@@ -15,8 +15,9 @@
 
 #include "capd/autodiff/NodeType.h"
 
-namespace capd{
-namespace autodiff{
+#define CAPD_INLINE inline __attribute__((always_inline))
+
+namespace capd::autodiff{
 /// @addtogroup autodiff
 /// @{
 
@@ -25,7 +26,7 @@ namespace autodiff{
 namespace Mul
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     result += coeffNo;
     *result = (*left)*right[coeffNo];
@@ -34,13 +35,13 @@ namespace Mul
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     (*result) = (*left)*(*right);
   }
 
   template<class T, class R>
-  inline void evalC1HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
+  CAPD_INLINE void evalC1HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
   {
     const T* leftDer = left+order;
     const T* rightDer = right+order;
@@ -57,7 +58,7 @@ namespace Mul
 
   /// hand optimized code for second order jet propagation of multiplication
   template<class T, class R>
-  inline void evalC2HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
+  CAPD_INLINE void evalC2HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
   {
     // begin of C^1
     const T* leftDer = left+order;
@@ -103,7 +104,7 @@ namespace Mul
 
   /// hand optimized code for third order jet propagation of multiplication
   template<class T, class R>
-  inline void evalC3HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
+  CAPD_INLINE void evalC3HomogenousPolynomial(const T* left, const T* right, R result, const unsigned dim, const unsigned order, const unsigned coeffNo)
   {
     result += coeffNo;
     unsigned i1 = order;
@@ -212,7 +213,7 @@ namespace Mul
   }
 
   template<class T, class R>
-  void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     switch(degree)
     {
@@ -221,45 +222,45 @@ namespace Mul
         break;
       case 1:
         evalC0(left,right,result,coeffNo);
-        evalC1HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC1HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       case 2:
         evalC0(left,right,result,coeffNo);
-        evalC1HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        evalC2HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC1HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        evalC2HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       case 3:
         evalC0(left,right,result,coeffNo);
-        evalC1HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        evalC2HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        evalC3HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC1HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        evalC2HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        evalC3HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       default:
         evalC0(left,right,result,coeffNo);
-        evalC1HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        evalC2HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        evalC3HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
-        for(const MultiindexData* i = dag->getIndexArray().begin(0,4);i<dag->getIndexArray().end(0,degree);++i)
+        evalC1HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        evalC2HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        evalC3HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
+        for(const MultiindexData* i = dag.getIndexArray().begin(0,4);i<dag.getIndexArray().end(0,degree);++i)
           evalMultiindex(left,right,result,i,coeffNo);
     }
   }
 
   template<class T, class R>
-  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     switch(degree)
     {
       case 1:
-        evalC1HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC1HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       case 2:
-        evalC2HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC2HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       case 3:
-        evalC3HomogenousPolynomial(left,right,result,dag->domainDimension(),dag->getOrder()+1,coeffNo);
+        evalC3HomogenousPolynomial(left,right,result,dag.domainDimension(),dag.getOrder()+1,coeffNo);
         break;
       default:
-        for(const MultiindexData* i = dag->getIndexArray().begin(0,degree);i<dag->getIndexArray().end(0,degree);++i)
+        for(const MultiindexData* i = dag.getIndexArray().begin(0,degree);i<dag.getIndexArray().end(0,degree);++i)
           evalMultiindex(left,right,result,i,coeffNo);
     }
   }
@@ -270,19 +271,19 @@ namespace Mul
 namespace MulConstByVar
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     result[coeffNo] = (*left) * right[coeffNo];
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift)
+  CAPD_INLINE void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift)
   {
     right += shift;
     result += shift;
@@ -293,17 +294,17 @@ namespace MulConstByVar
   }
 
   template<class T, class R>
-  inline void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
-    evalHelper(left,right,result,binomial(dag->domainDimension()+degree,degree),dag->getOrder()+1,coeffNo);
+    evalHelper(left,right,result,binomial(dag.domainDimension()+degree,degree),dag.getOrder()+1,coeffNo);
   }
 
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
-    const unsigned dim = dag->domainDimension();
-    const unsigned order = dag->getOrder()+1;
+    const unsigned dim = dag.domainDimension();
+    const unsigned order = dag.getOrder()+1;
     const unsigned shift = binomial(dim+degree-1,dim)*order;
     const unsigned dataSize = binomial(dim+degree-1,degree);
     evalHelper(left,right,result,dataSize,order,coeffNo+shift);
@@ -315,25 +316,25 @@ namespace MulConstByVar
 namespace MulConstByConst
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     if(coeffNo==0)
       *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo){
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo){
     evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -342,26 +343,26 @@ namespace MulConstByConst
 namespace MulConstByFunTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     result[coeffNo] = (*left) * right[coeffNo];
   }
 
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo){
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo){
     evalC0(left,right,result,coeffNo);
   }
 
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -370,7 +371,7 @@ namespace MulConstByFunTime
 namespace MulConstByTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     switch(coeffNo)
     {
@@ -382,18 +383,18 @@ namespace MulConstByTime
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo){
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo){
     evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -402,7 +403,7 @@ namespace MulConstByTime
 namespace MulTimeByVar
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     switch(coeffNo)
     {
@@ -415,13 +416,13 @@ namespace MulTimeByVar
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift)
+  CAPD_INLINE void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift)
   {
     right += shift;
     result += shift;
@@ -432,20 +433,20 @@ namespace MulTimeByVar
   }
 
   template<class T, class R>
-  inline void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     if(coeffNo)
-      evalHelper(left,right,result,binomial(dag->domainDimension()+degree,degree),dag->getOrder()+1,coeffNo);
+      evalHelper(left,right,result,binomial(dag.domainDimension()+degree,degree),dag.getOrder()+1,coeffNo);
     else
       MulConstByVar::eval(degree,left,right,result,dag,0);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     if(coeffNo) {
-      const unsigned dim = dag->domainDimension();
-      const unsigned order = dag->getOrder()+1;
+      const unsigned dim = dag.domainDimension();
+      const unsigned order = dag.getOrder()+1;
       const unsigned shift = binomial(dim+degree-1,dim)*order;
       const unsigned dataSize = binomial(dim+degree-1,degree);
       evalHelper(left,right,result,dataSize,order,coeffNo+shift);
@@ -460,27 +461,27 @@ namespace MulTimeByVar
 namespace MulTimeByFunTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     MulTimeByVar::evalC0(left,right,result,coeffNo);
   }
 
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     MulTimeByVar::evalC0(left,right,result,coeffNo);
   }
 
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -490,19 +491,19 @@ namespace MulTimeByFunTime
 namespace MulFunTimeByVar
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     Mul::evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift, const unsigned coeffNo)
+  CAPD_INLINE void evalHelper(const T* left, const T* right, R result, const unsigned dataSize, const unsigned order, const unsigned shift, const unsigned coeffNo)
   {
     right += shift;
     result += shift+coeffNo;
@@ -517,17 +518,17 @@ namespace MulFunTimeByVar
   }
 
   template<class T, class R>
-  inline void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
-    const unsigned dim = dag->domainDimension();
-    const unsigned order = dag->getOrder()+1;
+    const unsigned dim = dag.domainDimension();
+    const unsigned order = dag.getOrder()+1;
     evalHelper(left,right,result,binomial(dim+degree,degree),order,0,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo){
-    const unsigned dim = dag->domainDimension();
-    const unsigned order = dag->getOrder()+1;
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo){
+    const unsigned dim = dag.domainDimension();
+    const unsigned order = dag.getOrder()+1;
     const unsigned shift = binomial(dim+degree-1,dim)*order;
     const unsigned dataSize = binomial(dim+degree-1,degree);
     evalHelper(left,right,result,dataSize,order,shift,coeffNo);
@@ -539,42 +540,29 @@ namespace MulFunTimeByVar
 namespace MulFunTimeByFunTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     Mul::evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = (*left) * (*right);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     Mul::evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
-// ----------------------------------------------------------------------------------
-
-//use macro to define classes
-
-CAPD_MAKE_DAG_NODE(Mul);
-CAPD_MAKE_DAG_NODE(MulConstByVar);
-CAPD_MAKE_DAG_NODE(MulConstByConst);
-CAPD_MAKE_DAG_NODE(MulConstByTime);
-CAPD_MAKE_DAG_NODE(MulConstByFunTime);
-CAPD_MAKE_DAG_NODE(MulTimeByVar);
-CAPD_MAKE_DAG_NODE(MulTimeByFunTime);
-CAPD_MAKE_DAG_NODE(MulFunTimeByVar);
-CAPD_MAKE_DAG_NODE(MulFunTimeByFunTime);
 /// @}
-}} // namespace capd::autodiff
+} // namespace capd::autodiff
 
 #endif // CAPD_AUTODIFF_EVAL_MUL_H

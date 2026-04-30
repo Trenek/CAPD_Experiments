@@ -934,7 +934,7 @@ namespace capd{
       // recognize constant expressions
       for(unsigned i=0;i<dag.size();++i)
       {
-        if( dag[i].op==NODE_NULL or
+        if (dag[i].op==NODE_NULL or
             dag[i].op==NODE_CONST or
             dag[i].op==NODE_TIME or
             dag[i].op==NODE_PARAM or
@@ -1009,31 +1009,6 @@ namespace capd{
 
       return numberOfFunctions;
     }
-
-/*
-// --------------------- isVariable ------------------------------------
-
-bool Parser::isVariable(const std::vector<std::string>& var, std::string &f, int i)
-{
-  removeBrackets(f);
-  for(size_t i=0;i<var.size();++i)
-    if(f==var[i])
-      return true;
-  return false;
-}
-
-template<typename Scalar>
-int BasicFunction<Scalar>::isParam(std::string &f) const
-{
-  Parser::removeBrackets(f); // removes external brackets
-
-  int hp=m_indexOfFirstParam;
-  while((hp<m_dim)&&(f!=m_var[hp])) // looking for a variable
-    hp++;
-
-  return hp;
-}
-*/
   }} // namespace capd::map
 
 /// @}

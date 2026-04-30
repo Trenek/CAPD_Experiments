@@ -57,105 +57,112 @@ inline bool getMask(T*, unsigned) { return true; }
 
 // ANY change in NodeType MUST be synchronized with an array of functions file eval.hpp
 enum NodeType {
+// ---------------------- VARS, PARAMS, CONST and COS ----------------
+    NODE_NULL,
+    NODE_CONST,
+    NODE_TIME,
+    NODE_PARAM,
+    NODE_VAR,
+    NODE_COS,
 // ------------------ ADD -------------------------------
-    NODE_ADD                    =0, // f(x,y,..)+g(x,y,..)
-    NODE_CONST_PLUS_VAR         =1, // const + f(x,y,..)
-    NODE_CONST_PLUS_CONST       =2, // const1 + const2
-    NODE_CONST_PLUS_TIME        =3, // const + time
-    NODE_CONST_PLUS_FUNTIME     =4, // const + f(time)
-    NODE_TIME_PLUS_VAR          =5, // time + f(x,y,..)
-    NODE_TIME_PLUS_FUNTIME      =6, // time + f(time)
-    NODE_FUNTIME_PLUS_VAR       =7, // f(time) + g(x,y,...)
-    NODE_FUNTIME_PLUS_FUNTIME   =8, // f(time) + g(time)
+    NODE_ADD                      , // f(x,y,..)+g(x,y,..)
+    NODE_CONST_PLUS_VAR           , // const + f(x,y,..)
+    NODE_CONST_PLUS_CONST         , // const1 + const2
+    NODE_CONST_PLUS_TIME          , // const + time
+    NODE_CONST_PLUS_FUNTIME       , // const + f(time)
+    NODE_TIME_PLUS_VAR            , // time + f(x,y,..)
+    NODE_TIME_PLUS_FUNTIME        , // time + f(time)
+    NODE_FUNTIME_PLUS_VAR         , // f(time) + g(x,y,...)
+    NODE_FUNTIME_PLUS_FUNTIME     , // f(time) + g(time)
 // ------------------ SUB -------------------------------
-    NODE_SUB                    =10 ,
-    NODE_CONST_MINUS_CONST      =11,
-    NODE_CONST_MINUS_VAR        =12,
-    NODE_CONST_MINUS_TIME       =13,
-    NODE_CONST_MINUS_FUNTIME    =14,
-    NODE_TIME_MINUS_CONST       =15,
-    NODE_TIME_MINUS_FUNTIME     =16,
-    NODE_TIME_MINUS_VAR         =17,
-    NODE_FUNTIME_MINUS_CONST    =18,
-    NODE_FUNTIME_MINUS_TIME     =19,
-    NODE_FUNTIME_MINUS_FUNTIME  =20,
-    NODE_FUNTIME_MINUS_VAR      =21,
-    NODE_VAR_MINUS_CONST        =22,
-    NODE_VAR_MINUS_TIME         =23,
-    NODE_VAR_MINUS_FUNTIME      =24,
+    NODE_SUB,
+    NODE_CONST_MINUS_CONST,
+    NODE_CONST_MINUS_VAR,
+    NODE_CONST_MINUS_TIME,
+    NODE_CONST_MINUS_FUNTIME,
+    NODE_TIME_MINUS_CONST,
+    NODE_TIME_MINUS_FUNTIME,
+    NODE_TIME_MINUS_VAR,
+    NODE_FUNTIME_MINUS_CONST,
+    NODE_FUNTIME_MINUS_TIME,
+    NODE_FUNTIME_MINUS_FUNTIME,
+    NODE_FUNTIME_MINUS_VAR,
+    NODE_VAR_MINUS_CONST,
+    NODE_VAR_MINUS_TIME,
+    NODE_VAR_MINUS_FUNTIME,
 // -------------- UNARY MINUS ---------------------------
-    NODE_UNARY_MINUS            =30,
-    NODE_UNARY_MINUS_CONST      =31,
-    NODE_UNARY_MINUS_TIME       =32,
-    NODE_UNARY_MINUS_FUNTIME    =33,
+    NODE_UNARY_MINUS,
+    NODE_UNARY_MINUS_CONST,
+    NODE_UNARY_MINUS_TIME,
+    NODE_UNARY_MINUS_FUNTIME,
 // ------------------- MUL ------------------------------
-    NODE_MUL                    =40, // f(x,y,..)*g(x,y,..)
-    NODE_MUL_CONST_BY_VAR       =41, // const*f(x,y,...)
-    NODE_MUL_CONST_BY_CONST     =42, // const1*const2
-    NODE_MUL_CONST_BY_TIME      =43, // const*t
-    NODE_MUL_CONST_BY_FUNTIME   =44, // const*f(t)
-    NODE_MUL_TIME_BY_VAR        =45, // t*f(x,y,...)
-    NODE_MUL_TIME_BY_FUNTIME    =46, // t*f(t)
-    NODE_MUL_FUNTIME_BY_VAR     =47, // f(t)*g(x,y,.....)
-    NODE_MUL_FUNTIME_BY_FUNTIME =48, // f(t)*g(t)
+    NODE_MUL                       , // f(x,y,..)*g(x,y,..)
+    NODE_MUL_CONST_BY_VAR          , // const*f(x,y,...)
+    NODE_MUL_CONST_BY_CONST        , // const1*const2
+    NODE_MUL_CONST_BY_TIME         , // const*t
+    NODE_MUL_CONST_BY_FUNTIME      , // const*f(t)
+    NODE_MUL_TIME_BY_VAR           , // t*f(x,y,...)
+    NODE_MUL_TIME_BY_FUNTIME       , // t*f(t)
+    NODE_MUL_FUNTIME_BY_VAR        , // f(t)*g(x,y,.....)
+    NODE_MUL_FUNTIME_BY_FUNTIME    , // f(t)*g(t)
 // ------------------- DIV ------------------------------
-    NODE_DIV                    =50, // Division of type const/var cannot be significantly improved.
-    NODE_DIV_VAR_BY_CONST       =51, // Formulae for var/var and const/var differ by only one subtraction.
-    NODE_DIV_VAR_BY_TIME        =52, // The formula depends mainly on the result and the denominator.
-    NODE_DIV_VAR_BY_FUNTIME     =53, // Thus we define special nodes for these cases when denominator is simpler.
-    NODE_DIV_TIME_BY_CONST      =54, // cases TIME_BY_FUNTIME and TIME_BY_VAR are covered by FUNTIME_BY_FUNTIME and FUNTIME_BY_VAR, respectively.
-    NODE_DIV_FUNTIME_BY_CONST   =55,
-    NODE_DIV_FUNTIME_BY_TIME    =56,
-    NODE_DIV_FUNTIME_BY_FUNTIME =57,
-    NODE_DIV_CONST_BY_CONST     =58,
+    NODE_DIV                       , // Division of type const/var cannot be significantly improved.
+    NODE_DIV_VAR_BY_CONST          , // Formulae for var/var and const/var differ by only one subtraction.
+    NODE_DIV_VAR_BY_TIME           , // The formula depends mainly on the result and the denominator.
+    NODE_DIV_VAR_BY_FUNTIME        , // Thus we define special nodes for these cases when denominator is simpler.
+    NODE_DIV_TIME_BY_CONST         , // cases TIME_BY_FUNTIME and TIME_BY_VAR are covered by FUNTIME_BY_FUNTIME and FUNTIME_BY_VAR, respectively.
+    NODE_DIV_FUNTIME_BY_CONST      ,
+    NODE_DIV_FUNTIME_BY_TIME       ,
+    NODE_DIV_FUNTIME_BY_FUNTIME    ,
+    NODE_DIV_CONST_BY_CONST        ,
 // --------------- SQUARE AND SQUARE ROOT--------------------
-    NODE_SQR                    =60,
-    NODE_SQR_CONST              =61,
-    NODE_SQR_TIME               =62,
-    NODE_SQR_FUNTIME            =63,
-    NODE_SQRT                   =64,
-    NODE_SQRT_CONST             =65,
-    NODE_SQRT_TIME              =66,
-    NODE_SQRT_FUNTIME           =67,
+    NODE_SQR                       ,
+    NODE_SQR_CONST                 ,
+    NODE_SQR_TIME                  ,
+    NODE_SQR_FUNTIME               ,
+    NODE_SQRT                      ,
+    NODE_SQRT_CONST                ,
+    NODE_SQRT_TIME                 ,
+    NODE_SQRT_FUNTIME              ,
 // ------------------- VARIOUS POWERS -----------------------
-    NODE_POW                      =70, // general power, exponent can be negative or an interval
-    NODE_POW_CONST                =71,
-    NODE_POW_TIME                 =72,
-    NODE_POW_FUNTIME              =73,
-    NODE_NATURAL_POW              =74,  // exponent is a natural number
-    NODE_NATURAL_POW_CONST        =75,  // exponent is a natural number
-    NODE_NATURAL_POW_TIME         =76,  // exponent is a natural number
-    NODE_NATURAL_POW_FUNTIME      =77,  // exponent is a natural number
-    NODE_NEG_INT_POW              =78,  // exponent is a negative integer
-    NODE_NEG_INT_POW_CONST        =79,  // exponent is a negative integer
-    NODE_NEG_INT_POW_TIME         =80,  // exponent is a negative integer
-    NODE_NEG_INT_POW_FUNTIME      =81,  // exponent is a negative integer
-    NODE_HALF_INT_POW             =82,  // exponent is of the form N/2, where N is an integer (positive or negative)
-    NODE_HALF_INT_POW_CONST       =83,  // exponent is of the form N/2
-    NODE_HALF_INT_POW_TIME        =84,  // exponent is of the form N/2
-    NODE_HALF_INT_POW_FUNTIME     =85,  // exponent is of the form N/2
-    NODE_CUBE                     =86,
-    NODE_CUBE_CONST               =87,
-    NODE_CUBE_TIME                =88,
-    NODE_CUBE_FUNTIME             =89,
-    NODE_QUARTIC                  =90,
-    NODE_QUARTIC_CONST            =91,
-    NODE_QUARTIC_TIME             =92,
-    NODE_QUARTIC_FUNTIME          =93,
+    NODE_POW                         , // general power, exponent can be negative or an interval
+    NODE_POW_CONST                   ,
+    NODE_POW_TIME                    ,
+    NODE_POW_FUNTIME                 ,
+    NODE_NATURAL_POW                 ,  // exponent is a natural number
+    NODE_NATURAL_POW_CONST           ,  // exponent is a natural number
+    NODE_NATURAL_POW_TIME            ,  // exponent is a natural number
+    NODE_NATURAL_POW_FUNTIME         ,  // exponent is a natural number
+    NODE_NEG_INT_POW                 ,  // exponent is a negative integer
+    NODE_NEG_INT_POW_CONST           ,  // exponent is a negative integer
+    NODE_NEG_INT_POW_TIME            ,  // exponent is a negative integer
+    NODE_NEG_INT_POW_FUNTIME         ,  // exponent is a negative integer
+    NODE_HALF_INT_POW                ,  // exponent is of the form N/2, where N is an integer (positive or negative)
+    NODE_HALF_INT_POW_CONST          ,  // exponent is of the form N/2
+    NODE_HALF_INT_POW_TIME           ,  // exponent is of the form N/2
+    NODE_HALF_INT_POW_FUNTIME        ,  // exponent is of the form N/2
+    NODE_CUBE                        ,
+    NODE_CUBE_CONST                  ,
+    NODE_CUBE_TIME                   ,
+    NODE_CUBE_FUNTIME                ,
+    NODE_QUARTIC                     ,
+    NODE_QUARTIC_CONST               ,
+    NODE_QUARTIC_TIME                ,
+    NODE_QUARTIC_FUNTIME             ,
 //  -------------------- EXP LOG ----------------------------
-    NODE_EXP                    =100,
-    NODE_EXP_CONST              =101,
-    NODE_EXP_TIME               =102,
-    NODE_EXP_FUNTIME            =103,
-    NODE_LOG                    =104,
-    NODE_LOG_CONST              =105,
-    NODE_LOG_TIME               =106,
-    NODE_LOG_FUNTIME            =107,
+    NODE_EXP                        ,
+    NODE_EXP_CONST                  ,
+    NODE_EXP_TIME                   ,
+    NODE_EXP_FUNTIME                ,
+    NODE_LOG                        ,
+    NODE_LOG_CONST                  ,
+    NODE_LOG_TIME                   ,
+    NODE_LOG_FUNTIME                ,
 //  ------------------- SIN -----------------------------
-    NODE_SIN                    =110,
-    NODE_SIN_CONST              =111,
-    NODE_SIN_TIME               =112,
-    NODE_SIN_FUNTIME            =113,
+    NODE_SIN                        ,
+    NODE_SIN_CONST                  ,
+    NODE_SIN_TIME                   ,
+    NODE_SIN_FUNTIME                ,
 //  ------------------- ATAN -----------------------------
     NODE_ATAN,
     NODE_ATAN_CONST,
@@ -174,13 +181,6 @@ enum NodeType {
     NODE_ACOS_CONST,
     NODE_ACOS_TIME,
     NODE_ACOS_FUNTIME,
-// ---------------------- VARS, PARAMS, CONST and COS ----------------
-    NODE_NULL,
-    NODE_CONST,
-    NODE_TIME,
-    NODE_PARAM,
-    NODE_VAR,
-    NODE_COS
   };
 
 struct Int4{
@@ -246,53 +246,12 @@ Node& operator/=(Node& x, const Node& y);
 Node& operator/=(Node& x, double y);
 
 template<class T>
-class AbstractNode{
-public:
+struct AbstractNode{
   T* left;
   T* right;
   T* result;
-  DagIndexer<T>* dag;
-  void setDag(DagIndexer<T>* dag){
-    this->dag = dag;
-  }
-  AbstractNode() : left(0), right(0), result(0){}
-  virtual void evalC0(const int coeffNo) = 0;
-  virtual void eval(const int degree, const int coeffNo) = 0;
-  virtual void eval(const int degree, const int coeffNo, const bool* mask) = 0;
-  virtual void evalC0HomogenousPolynomial() = 0;
-  virtual void evalHomogenousPolynomial(const int degree, const int coeffNo) = 0;
-  virtual void evalHomogenousPolynomial(const int degree, const int coeffNo, const bool* mask) = 0;
-  virtual const char* name() const = 0;
-  virtual ~AbstractNode() {}
+  int op;
 };
-
-#define CAPD_MAKE_DAG_NODE(ClassName)\
-  template<class T>\
-  class ClassName##Node : public AbstractNode<T>\
-  { \
-    public:\
-    void evalC0(const int coeffNo) {\
-      ClassName::evalC0(this->left,this->right,this->result,coeffNo);\
-    }\
-    void eval(const int degree, const int coeffNo) {\
-      ClassName::eval(degree,this->left,this->right,this->result,this->dag,coeffNo);\
-    }\
-    void eval(const int degree, const int coeffNo, const bool* mask) {\
-      ClassName::eval(degree,this->left,this->right,MaskIterator<T>(this->result,mask),this->dag,coeffNo);\
-    }\
-    void evalC0HomogenousPolynomial() {\
-      ClassName::evalC0HomogenousPolynomial(this->left,this->right,this->result);\
-    }\
-    void evalHomogenousPolynomial(const int degree, const int coeffNo) {\
-      ClassName::evalHomogenousPolynomial(degree,this->left,this->right,this->result,this->dag,coeffNo);\
-    }\
-    void evalHomogenousPolynomial(const int degree, const int coeffNo, const bool* mask) {\
-      ClassName::evalHomogenousPolynomial(degree,this->left,this->right,MaskIterator<T>(this->result,mask),this->dag,coeffNo);\
-    }\
-    const char* name() const {\
-      return #ClassName;\
-    }\
-  }
 
 typedef Int4 MyNode;
 /// @}

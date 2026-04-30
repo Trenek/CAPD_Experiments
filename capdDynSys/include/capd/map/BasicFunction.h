@@ -150,38 +150,44 @@ protected:
   void applyC1Mask() const;
 
   void evalHomogenousPolynomial() const {
-    for(unsigned i=0;i<this->m_nodes.size();++i)
-      this->m_nodes[i]->evalC0HomogenousPolynomial();
+    for (unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+      ::capd::autodiff::evalC0HomogenousPolynomial(this->m_nodes[i], this->m_dag);
+    }
   }
 
   void evalHomogenousPolynomial(size_type degree, size_type coeffNo=0) const {
-    if(this->getMask()==0){
-      for(unsigned i=0;i<this->m_nodes.size();++i)
-        this->m_nodes[i]->evalHomogenousPolynomial(degree,coeffNo);
+    if(this->getMask() == 0) {
+      for(unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+        ::capd::autodiff::evalHomogenousPolynomial(this->m_nodes[i], this->m_dag, degree, coeffNo);
+      }
     } else {
-      for(unsigned i=0;i<this->m_nodes.size();++i)
-        this->m_nodes[i]->evalHomogenousPolynomial(degree,coeffNo,this->getMask());
+      for(unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+        ::capd::autodiff::evalHomogenousPolynomial(this->m_nodes[i], this->m_dag, degree, coeffNo, this->getMask());
+      }
     }
   }
 
   void eval(size_type coeffNo) const {
-    for(unsigned i=0;i<this->m_nodes.size();++i)
-      this->m_nodes[i]->evalC0(coeffNo);
+    for(unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+      ::capd::autodiff::evalC0(this->m_nodes[i], this->m_dag, coeffNo);
+    }
   }
 
   void eval(size_type degree, size_type coeffNo) const {
     if(!this->getMask()){
-      for(unsigned i=0;i<this->m_nodes.size();++i)
-        this->m_nodes[i]->eval(degree,coeffNo);
+      for(unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+        ::capd::autodiff::eval(this->m_nodes[i], this->m_dag, degree, coeffNo);
+      }
     } else {
-      for(unsigned i=0;i<this->m_nodes.size();++i)
-        this->m_nodes[i]->eval(degree,coeffNo,this->getMask());
+      for(unsigned i = 0; i < this->m_nodes.size(); i += 1) {
+        ::capd::autodiff::eval(this->m_nodes[i], this->m_dag, degree, coeffNo, this->getMask());
+      }
     }
   }
 
   void deleteNodes();
 
-  std::vector<capd::autodiff::AbstractNode<ScalarType>*> m_nodes;
+  std::vector<capd::autodiff::AbstractNode<ScalarType>> m_nodes;
   std::vector<capd::autodiff::Node> m_fullGraph;  ///< graph representing the expression
   std::vector<capd::autodiff::MyNode> m_evalPath; ///< reduced graph - only nodes with nontrivial evaluations are left
   std::vector<int> m_pos;                         ///< indices of roots of expressions for each component

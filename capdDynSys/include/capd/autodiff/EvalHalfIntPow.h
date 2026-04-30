@@ -13,11 +13,12 @@
 #ifndef CAPD_AUTODIFF_EVAL_HALF_INT_POW_H
 #define CAPD_AUTODIFF_EVAL_HALF_INT_POW_H
 
+#define CAPD_INLINE inline __attribute__((always_inline))
+
 #include <algorithm>
 #include "capd/autodiff/EvalPow.h"
 
-namespace capd{
-namespace autodiff{
+namespace capd::autodiff{
 /// @addtogroup autodiff
 /// @{
 
@@ -26,7 +27,7 @@ namespace autodiff{
 namespace HalfIntPow
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     typedef typename TypeTraits<T>::Real Real;
     double c = TypeTraits<T>::_double(*right);
@@ -41,7 +42,7 @@ namespace HalfIntPow
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     typedef typename TypeTraits<T>::Real Real;
     const int c = TypeTraits<T>::_int(Real(2.)*(*right));
@@ -49,14 +50,14 @@ namespace HalfIntPow
   }
 
   template<class T, class R>
-  inline void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     evalC0(left,right,result,coeffNo);
     Pow::evalJetWithoutC0(degree,left,*right,result,dag,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     Pow::evalHomogenousPolynomial(degree,left,right,result,dag,coeffNo);
   }
@@ -68,7 +69,7 @@ namespace HalfIntPow
 namespace HalfIntPowFunTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     typedef typename TypeTraits<T>::Real Real;
     const double c = TypeTraits<T>::_double(*right);
@@ -84,7 +85,7 @@ namespace HalfIntPowFunTime
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     typedef typename TypeTraits<T>::Real Real;
     const int c = capd::TypeTraits<T>::_int(Real(2.)*(*right));
@@ -92,13 +93,13 @@ namespace HalfIntPowFunTime
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -108,7 +109,7 @@ namespace HalfIntPowFunTime
 namespace HalfIntPowTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     typedef typename TypeTraits<T>::Real Real;
     const double c = TypeTraits<T>::_double(*right);
@@ -123,7 +124,7 @@ namespace HalfIntPowTime
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     typedef typename TypeTraits<T>::Real Real;
     const int c = TypeTraits<T>::_int(Real(2.)*(*right));
@@ -131,13 +132,13 @@ namespace HalfIntPowTime
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -147,7 +148,7 @@ namespace HalfIntPowTime
 namespace HalfIntPowConst
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     typedef typename TypeTraits<T>::Real Real;
     if(coeffNo==0){
@@ -157,7 +158,7 @@ namespace HalfIntPowConst
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     typedef typename TypeTraits<T>::Real Real;
     const int c = TypeTraits<T>::_int(Real(2.)*(*right));
@@ -165,21 +166,17 @@ namespace HalfIntPowConst
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
-CAPD_MAKE_DAG_NODE(HalfIntPow);
-CAPD_MAKE_DAG_NODE(HalfIntPowConst);
-CAPD_MAKE_DAG_NODE(HalfIntPowTime);
-CAPD_MAKE_DAG_NODE(HalfIntPowFunTime);
 /// @}
-}} // namespace capd::autodiff
+} // namespace capd::autodiff
 
 #endif // CAPD_AUTODIFF_EVAL_HALF_INT_POW_H

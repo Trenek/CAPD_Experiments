@@ -153,8 +153,6 @@ void BasicFunction<Scalar>::clean()
 template<typename Scalar>
 void BasicFunction<Scalar>::deleteNodes()
 {
-  for(unsigned i=0;i<this->m_nodes.size();++i)
-    delete this->m_nodes[i];
   this->m_nodes.clear();
 }
 
@@ -194,9 +192,9 @@ void BasicFunction<Scalar>::setOrder(size_type order)
   this->m_dag.setOrder(order);
   for(unsigned i=0;i<this->m_evalPath.size();++i)
   {
-    this->m_nodes[i]->left = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].left;
-    this->m_nodes[i]->right = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].right;
-    this->m_nodes[i]->result = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].result;
+    this->m_nodes[i].left = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].left;
+    this->m_nodes[i].right = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].right;
+    this->m_nodes[i].result = this->m_dag.coefficients() + this->m_dag.timeJetSize()*this->m_evalPath[i].result;
   }
 }
 

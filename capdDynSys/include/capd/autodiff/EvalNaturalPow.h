@@ -19,8 +19,9 @@
 #include "capd/autodiff/EvalSqr.h"
 #include "capd/autodiff/EvalNegIntPow.h"
 
-namespace capd{
-namespace autodiff{
+#define CAPD_INLINE inline __attribute__((always_inline))
+
+namespace capd::autodiff{
 /// @addtogroup autodiff
 /// @{
 
@@ -34,10 +35,10 @@ namespace autodiff{
  
 namespace SingularNaturalPow{
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     int c = TypeTraits<T>::_int(*right);
-    unsigned int jetSize = dag->timeJetSize();
+    unsigned int jetSize = dag.timeJetSize();
     const T* y = nullptr;
     const T* x = left;
     T* p = const_cast<T*>(right);
@@ -71,10 +72,10 @@ namespace SingularNaturalPow{
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result, DagIndexer<T>* dag)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result, const DagIndexer<T>& dag)
   {
     int c = TypeTraits<T>::_int(*right);
-    unsigned int jetSize = dag->timeJetSize();
+    unsigned int jetSize = dag.timeJetSize();
     const T* y = nullptr;
     const T* x = left;
     T* p = const_cast<T*>(right);
@@ -108,10 +109,10 @@ namespace SingularNaturalPow{
   }
 
   template<class T, class R>
-  void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     int c = TypeTraits<T>::_int(*right);
-    unsigned int jetSize = dag->timeJetSize();
+    unsigned int jetSize = dag.timeJetSize();
     const T* y = nullptr;
     const T* x = left;
     T* p = const_cast<T*>(right);
@@ -145,10 +146,10 @@ namespace SingularNaturalPow{
   }
 
   template<class T, class R>
-  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     int c = TypeTraits<T>::_int(*right);
-    unsigned int jetSize = dag->timeJetSize();
+    unsigned int jetSize = dag.timeJetSize();
     const T* y = nullptr;
     const T* x = left;
     T* p = const_cast<T*>(right);
@@ -185,7 +186,7 @@ namespace SingularNaturalPow{
 namespace NaturalPow
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     if(!(TypeTraits<T>::isSingular(*left)))
       NegIntPow::evalC0IntPow(left,TypeTraits<T>::_int(*right),result,coeffNo);
@@ -194,7 +195,7 @@ namespace NaturalPow
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result, DagIndexer<T>* dag)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result, const DagIndexer<T>& dag)
   {
     if(!(TypeTraits<T>::isSingular(*left)))
       *result = power(*left, TypeTraits<T>::_int(*right));
@@ -203,7 +204,7 @@ namespace NaturalPow
   }
 
   template<class T, class R>
-  void eval(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void eval(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     if(!(TypeTraits<T>::isSingular(*left))){
       NegIntPow::evalC0IntPow(left,TypeTraits<T>::_int(*right),result,coeffNo);
@@ -215,7 +216,7 @@ namespace NaturalPow
   }
 
   template<class T, class R>
-  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  void evalHomogenousPolynomial(const unsigned degree, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     if(!(TypeTraits<T>::isSingular(*left)))
       Pow::evalHomogenousPolynomial(degree,left,right,result,dag,coeffNo);
@@ -229,25 +230,25 @@ namespace NaturalPow
 namespace NaturalPowFunTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     NaturalPow::evalC0(left,right,result,dag,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result, DagIndexer<T>* dag)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result, const DagIndexer<T>& dag)
   {
     NaturalPow::evalC0HomogenousPolynomial(left,right,result,dag);
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* dag, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& dag, const unsigned coeffNo)
   {
     NaturalPow::evalC0(left,right,result,dag,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -256,7 +257,7 @@ namespace NaturalPowFunTime
 namespace NaturalPowTime
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     if(!TypeTraits<T>::isSingular(*left)){
       NegIntPowTime::evalC0(left,right,result,coeffNo);
@@ -275,19 +276,19 @@ namespace NaturalPowTime
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = Math<T>::_pow(*left, TypeTraits<T>::_int(*right));
   }
 
   template<class T, class R>
-  void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     NaturalPowTime::evalC0(left,right,result,coeffNo);
   }
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
@@ -296,68 +297,30 @@ namespace NaturalPowTime
 namespace NaturalPowConst
 {
   template<class T, class R>
-  inline void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
+  CAPD_INLINE void evalC0(const T* left, const T* right, R result, const unsigned coeffNo)
   {
     if(coeffNo==0)
       *result = Math<T>::_pow(*left, TypeTraits<T>::_int(*right));
   }
 
   template<class T, class R>
-  inline void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
+  CAPD_INLINE void evalC0HomogenousPolynomial(const T* left, const T* right, R result)
   {
     *result = Math<T>::_pow(*left, TypeTraits<T>::_int(*right));
   }
 
   template<class T, class R>
-  inline void eval(const unsigned /*degree*/, const T* left, const T* right, R result, DagIndexer<T>* /*dag*/, const unsigned coeffNo)
+  CAPD_INLINE void eval(const unsigned /*degree*/, const T* left, const T* right, R result, const DagIndexer<T>& /*dag*/, const unsigned coeffNo)
   {
     NaturalPowConst::evalC0(left,right,result,coeffNo);
   }
 
 
   template<class T, class R>
-  inline void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, DagIndexer<T>* /*dag*/, const unsigned /*coeffNo*/)
+  CAPD_INLINE void evalHomogenousPolynomial(const unsigned /*degree*/, const T* /*left*/, const T* /*right*/, R /*result*/, const DagIndexer<T>& /*dag*/, const unsigned /*coeffNo*/)
   {}
 }
 
-CAPD_MAKE_DAG_NODE(NaturalPowConst);
-CAPD_MAKE_DAG_NODE(NaturalPowTime);
-// because of hand-optimized code for x^c, 0\in x we cannot use general macro to generate classes. In method evalC0 an extra argument dag is required
-//CAPD_MAKE_DAG_NODE(NaturalPow);
-//CAPD_MAKE_DAG_NODE(NaturalPowFunTime);
-
-#define CAPD_MAKE_NAT_POW_NODE(ClassName)\
-  template<class T>\
-  class ClassName##Node : public AbstractNode<T>\
-  { \
-    public:\
-    void evalC0(const int coeffNo) {\
-      ClassName::evalC0(this->left,this->right,this->result,this->dag,coeffNo);\
-    }\
-    void eval(const int degree, const int coeffNo) {\
-      ClassName::eval(degree,this->left,this->right,this->result,this->dag,coeffNo);\
-    }\
-    void eval(const int degree, const int coeffNo, const bool* mask) {\
-      ClassName::eval(degree,this->left,this->right,MaskIterator<T>(this->result,mask),this->dag,coeffNo);\
-    }\
-    void evalC0HomogenousPolynomial() {\
-      ClassName::evalC0HomogenousPolynomial(this->left,this->right,this->result,this->dag);\
-    }\
-    void evalHomogenousPolynomial(const int degree, const int coeffNo) {\
-      ClassName::evalHomogenousPolynomial(degree,this->left,this->right,this->result,this->dag,coeffNo);\
-    }\
-    void evalHomogenousPolynomial(const int degree, const int coeffNo, const bool* mask) {\
-      ClassName::evalHomogenousPolynomial(degree,this->left,this->right,MaskIterator<T>(this->result,mask),this->dag,coeffNo);\
-    }\
-    const char* name() const {\
-      return #ClassName;\
-    }\
-  }
-
-CAPD_MAKE_NAT_POW_NODE(NaturalPow);
-CAPD_MAKE_NAT_POW_NODE(NaturalPowFunTime);
-
-/// @}
-}} // namespace capd::autodiff
+} // namespace capd::autodiff
 
 #endif // CAPD_AUTODIFF_EVAL_NATURALPOW_H
